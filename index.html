@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDP & Inflation Lab — Python Nâng Cao · Phần 4</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-body: #09111e;
+      --bg-hero: linear-gradient(135deg, #0d1b2e 0%, #091322 100%);
+      --bg-card: #0f1b2d;
+      --bg-card-hover: #132238;
+      --border-card: #1e2f47;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-cyan: #38bdf8;
+      --accent-teal: #2dd4bf;
+      --accent-purple: #a78bfa;
+      --accent-amber: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    /* Hero Header giống ảnh mẫu */
+    .hero {
+      background: var(--bg-hero);
+      border-bottom: 1px solid var(--border-card);
+      padding: 44px 24px 38px;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--accent-cyan);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    .hero code {
+      color: #e2e8f0;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13.5px;
+    }
+
+    /* Main Content */
+    .main {
+      padding: 28px 24px 60px;
+    }
+
+    /* 4 KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 36px;
+    }
+
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 20px 22px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: #2c4466;
+    }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .kpi-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Section Headers (01 · Khám phá dữ liệu) */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 19px;
+      font-weight: 700;
+      margin: 32px 0 18px;
+      color: #f8fafc;
+    }
+
+    .section-num {
+      color: var(--accent-cyan);
+      font-weight: 800;
+    }
+
+    /* Chart Cards Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 960px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 22px;
+    }
+
+    .panel h3 {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #f1f5f9;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      height: 300px;
+      width: 100%;
+    }
+
+    /* Static Images from outputs/images */
+    .static-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .img-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 18px;
+    }
+
+    .img-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .img-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-card);
+      display: block;
+    }
+
+    /* Dark Data Tables */
+    .table-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th {
+      background: #142338;
+      color: var(--accent-cyan);
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      border-bottom: 1px solid var(--border-card);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #16253b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+
+    tr:hover td {
+      background: rgba(56, 189, 248, 0.05);
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">PYTHON NÂNG CAO · PHẦN 4</div>
+      <h1>GDP &amp; Inflation Lab</h1>
+      <p>
+        Khám phá mối liên hệ giữa tốc độ tăng trưởng GDP và tỷ lệ lạm phát giai đoạn 1996 – 2024
+        bằng thống kê mô tả, tương quan tuyến tính và trực quan hóa chuỗi thời gian. Dashboard lấy dữ liệu trực tiếp từ
+        <code>gdp_inflation_1996_2024.csv</code>.
+      </p>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="container">
+
+      <!-- 4 Thẻ KPI -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Số quan sát</div>
+          <div class="kpi-value" id="kpi-count">—</div>
+          <div class="kpi-sub" id="kpi-range">Giai đoạn 1996 – 2024</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Tăng trưởng GDP trung bình</div>
+          <div class="kpi-value" id="kpi-gdp">—</div>
+          <div class="kpi-sub" id="kpi-gdp-sub">Đơn vị % / năm</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Lạm phát trung bình</div>
+          <div class="kpi-value" id="kpi-inf">—</div>
+          <div class="kpi-sub" id="kpi-inf-sub">Chỉ số giá tiêu dùng (%)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Hệ số tương quan (r)</div>
+          <div class="kpi-value" id="kpi-corr">—</div>
+          <div class="kpi-sub">Tương quan Pearson GDP &amp; Lạm phát</div>
+        </div>
+      </section>
+
+      <!-- Mục 01: Biểu đồ tương tác -->
+      <div class="section-title">
+        <span class="section-num">01 ·</span>
+        <span>Khám phá dữ liệu &amp; Xu hướng</span>
+      </div>
+
+      <section class="charts-grid">
+        <div class="panel">
+          <h3>Diễn biến tăng trưởng GDP và Lạm phát (1996 – 2024)</h3>
+          <div class="canvas-wrapper">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Tương quan GDP vs Lạm phát</h3>
+          <div class="canvas-wrapper">
+            <canvas id="scatterChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Mục 02: Biểu đồ xuất từ Matplotlib (outputs/images) -->
+      <div class="section-title">
+        <span class="section-num">02 ·</span>
+        <span>Biểu đồ phân tích từ Python (Matplotlib)</span>
+      </div>
+
+      <section class="static-grid" id="static-charts"></section>
+
+      <!-- Mục 03: Bảng số liệu chi tiết -->
+      <div class="section-title">
+        <span class="section-num">03 ·</span>
+        <span>Bảng thống kê &amp; Dữ liệu gốc</span>
+      </div>
+
+      <section class="table-grid">
+        <div class="panel">
+          <h3>Thống kê mô tả tổng hợp <span class="badge">macro_summary_stats.csv</span></h3>
+          <div class="table-scroll" id="summary-table"></div>
+        </div>
+
+        <div class="panel">
+          <h3>Chuỗi dữ liệu chi tiết 1996 – 2024 <span class="badge">gdp_inflation_1996_2024.csv</span></h3>
+          <div class="table-scroll" id="series-table"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    function fmtNum(val, decimals = 2) {
+      if (val === null || val === undefined || isNaN(val)) return "—";
+      return Number(val).toFixed(decimals).replace(".", ",");
+    }
+
+    function pearsonCorrelation(x, y) {
+      const n = x.length;
+      if (n < 2) return NaN;
+      const meanX = x.reduce((a, b) => a + b, 0) / n;
+      const meanY = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, denX = 0, denY = 0;
+      for (let i = 0; i < n; i++) {
+        const dx = x[i] - meanX;
+        const dy = y[i] - meanY;
+        num += dx * dy;
+        denX += dx * dx;
+        denY += dy * dy;
+      }
+      return denX && denY ? num / Math.sqrt(denX * denY) : NaN;
+    }
+
+    function linearRegression(x, y) {
+      const n = x.length;
+      const meanX = x.reduce((a, b) => a + b, 0) / n;
+      const meanY = y.reduce((a, b) => a + b, 0) / n;
+      let num = 0, den = 0;
+      for (let i = 0; i < n; i++) {
+        num += (x[i] - meanX) * (y[i] - meanY);
+        den += (x[i] - meanX) ** 2;
+      }
+      const slope = den ? num / den : 0;
+      const intercept = meanY - slope * meanX;
+      return { slope, intercept };
+    }
+
+    function renderTable(containerId, tableData) {
+      const el = document.getElementById(containerId);
+      const { columns, rows } = tableData;
+      if (!columns || columns.length === 0) {
+        el.innerHTML = "<p style='padding:14px;color:#94a3b8'>Không có dữ liệu bảng.</p>";
+        return;
+      }
+      const thead = "<thead><tr>" + columns.map(c => `<th>${c}</th>`).join("") + "</tr></thead>";
+      const tbody = "<tbody>" + rows.map(r =>
+        "<tr>" + columns.map(c => `<td>${r[c] ?? ""}</td>`).join("") + "</tr>"
+      ).join("") + "</tbody>";
+      el.innerHTML = `<table>${thead}${tbody}</table>`;
+    }
+
+    async function initDashboard() {
+      const res = await fetch("/api/data");
+      const data = await res.json();
+
+      // Render 2 bảng CSV
+      renderTable("summary-table", data.summary_stats);
+      renderTable("series-table", data.series_1996_2024);
+
+      // Render ảnh tĩnh từ outputs/images
+      const staticEl = document.getElementById("static-charts");
+      if (data.images && data.images.length > 0) {
+        staticEl.innerHTML = data.images.map(img => `
+          <div class="img-card">
+            <div class="img-card-title">
+              <span>${img}</span>
+              <span class="badge">PNG</span>
+            </div>
+            <img src="/outputs/images/${img}" alt="${img}" />
+          </div>
+        `).join("");
+      } else {
+        staticEl.innerHTML = "<p style='color:#94a3b8'>Chưa có biểu đồ ảnh trong outputs/images/.</p>";
+      }
+
+      // Phân tích động từ bảng gdp_inflation_1996_2024.csv
+      const rows = data.series_1996_2024?.rows || [];
+      const cols = data.series_1996_2024?.columns || [];
+
+      if (rows.length > 0 && cols.length >= 3) {
+        const yearCol = cols.find(c => /year|nam|năm/i.test(c)) || cols[0];
+        const gdpCol = cols.find(c => /gdp/i.test(c)) || cols[1];
+        const infCol = cols.find(c => /inf|cpi|lam/i.test(c)) || cols[2];
+
+        const valid = rows
+          .map(r => ({
+            year: r[yearCol],
+            gdp: parseFloat(r[gdpCol]),
+            inf: parseFloat(r[infCol])
+          }))
+          .filter(d => !isNaN(d.gdp) && !isNaN(d.inf));
+
+        const years = valid.map(d => d.year);
+        const gdps = valid.map(d => d.gdp);
+        const infs = valid.map(d => d.inf);
+
+        const avgGdp = gdps.reduce((a, b) => a + b, 0) / gdps.length;
+        const avgInf = infs.reduce((a, b) => a + b, 0) / infs.length;
+        const corr = pearsonCorrelation(gdps, infs);
+
+        document.getElementById("kpi-count").textContent = valid.length;
+        document.getElementById("kpi-range").textContent = `Khoảng ${years[0]} – ${years[years.length - 1]}`;
+        document.getElementById("kpi-gdp").textContent = `${fmtNum(avgGdp)}%`;
+        document.getElementById("kpi-gdp-sub").textContent = `Min ${fmtNum(Math.min(...gdps))}% · Max ${fmtNum(Math.max(...gdps))}%`;
+        document.getElementById("kpi-inf").textContent = `${fmtNum(avgInf)}%`;
+        document.getElementById("kpi-inf-sub").textContent = `Min ${fmtNum(Math.min(...infs))}% · Max ${fmtNum(Math.max(...infs))}%`;
+        document.getElementById("kpi-corr").textContent = fmtNum(corr, 3);
+
+        // Chart 1: Line chart GDP & Inflation
+        new Chart(document.getElementById("trendChart"), {
+          type: "line",
+          data: {
+            labels: years,
+            datasets: [
+              {
+                label: "Tăng trưởng GDP (%)",
+                data: gdps,
+                borderColor: "#38bdf8",
+                backgroundColor: "rgba(56, 189, 248, 0.15)",
+                borderWidth: 2.5,
+                pointRadius: 3,
+                tension: 0.3
+              },
+              {
+                label: "Lạm phát (%)",
+                data: infs,
+                borderColor: "#a78bfa",
+                backgroundColor: "rgba(167, 139, 250, 0.15)",
+                borderWidth: 2.5,
+                pointRadius: 3,
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: "#cbd5e1" } }
+            },
+            scales: {
+              x: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } },
+              y: { ticks: { color: "#94a3b8" }, grid: { color: "rgba(148,163,184,0.08)" } }
+            }
+          }
+        });
+
+        // Chart 2: Scatter + Regression Line giống ảnh mẫu
+        const points = valid.map(d => ({ x: d.gdp, y: d.inf }));
+        const { slope, intercept } = linearRegression(gdps, infs);
+        const minX = Math.min(...gdps);
+        const maxX = Math.max(...gdps);
+
+        new Chart(document.getElementById("scatterChart"), {
+          type: "scatter",
+          data: {
+            datasets: [
+              {
+                label: "Dữ liệu năm",
+                data: points,
+                backgroundColor: "#38bdf8",
+                pointRadius: 4.5
+              },
+              {
+                type: "line",
+                label: "Đường hồi quy",
+                data: [
+                  { x: minX, y: slope * minX + intercept },
+                  { x: maxX, y: slope * maxX + intercept }
+                ],
+                borderColor: "#fbbf24",
+                borderWidth: 2,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: "#cbd5e1" } }
+            },
+            scales: {
+              x: {
+                title: { display: true, text: "Tăng trưởng GDP (%)", color: "#94a3b8" },
+                ticks: { color: "#94a3b8" },
+                grid: { color: "rgba(148,163,184,0.08)" }
+              },
+              y: {
+                title: { display: true, text: "Lạm phát (%)", color: "#94a3b8" },
+                ticks: { color: "#94a3b8" },
+                grid: { color: "rgba(148,163,184,0.08)" }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
